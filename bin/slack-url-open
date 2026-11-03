@@ -12,7 +12,9 @@ if p.scheme != "slack" or not team: sys.exit(1)
 base = f"https://app.slack.com/client/{team}"
 if p.netloc == "channel" and ch:
     base += f"/{ch}"
-    if q.get("thread_ts"): base += f"/thread/{ch}-{q['thread_ts']}"
+    if q.get("thread_ts"):  # a reply: Slack's own target is /client/T/C/thread/C-<parent ts>/<reply ts>
+        base += f"/thread/{ch}-{q['thread_ts']}"
+        if q.get("message") and q["message"] != q["thread_ts"]: base += f"/{q['message']}"
     elif q.get("message"): base += f"/{q['message']}"  # Slack's own redirect target: /client/T/C/<ts with dot> (scrolls + highlights)
 print(base)
 PY
