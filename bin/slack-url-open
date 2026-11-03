@@ -13,6 +13,7 @@ base = f"https://app.slack.com/client/{team}"
 if p.netloc == "channel" and ch:
     base += f"/{ch}"
     if q.get("thread_ts"): base += f"/thread/{ch}-{q['thread_ts']}"
+    elif q.get("message"): base += f"/{q['message']}"  # Slack's own redirect target: /client/T/C/<ts with dot> (scrolls + highlights)
 print(base)
 PY
 ) || { echo "$(date -Is) IGNORED $*" >> "$LOG"; exit 0; }
