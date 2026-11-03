@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Slack link router",
+  "version": "1.0",
+  "description": "Opens links clicked in the dedicated Slack instance in the main Chromium (tab), via a native host.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn6DLbQKfQgmNGOegnLTpgVaOb1OORMLDNK+ICqzMHKngfF/kZFjlPBC3kIh4A9DBClDcWqoSjRULLjPCO3ol64NzxMmA6uQDu4aEXFyWPPzAhLdPiWCMI/UVv3slzLjwlTmWDEWpFV5XqPZQDfiCT81LmHm1aO7PYOeoEe2f6j1DolGFb5wuaOACAQHhkIO3iyiqzOSbsQlOrAIpxclz90SOPRu1eHnN9j6jSEwRU5lWa0HJTscNX6/42xQIpnNzteNLizDOcfqWnS8GzQZg3QKXRVy4Dd2F+rBgGJ5sqzA192BB4K0PtAAtcCTDZgMwB3bBGqzG1mRaBUgMEtZ9KwIDAQAB",
+  "permissions": [
+    "tabs",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  }
+}

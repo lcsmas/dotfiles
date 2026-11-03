@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# x-scheme-handler/slack: open a slack:// deep link (emitted by Slack's web redirect page) in the DEDICATED Slack
+# instance (sway config 01-app-asahi.conf), as ONE app window. Only ever opens app.slack.com/client URLs, which
+# never emit slack:// again (no loop).
+set -u
+LOG="$HOME/.local/state/slack-url-open.log"
+url=$(python3 -I - "${1:-}" <<'PY'
+import sys, urllib.parse as u
+p = u.urlparse(sys.argv[1]); q = dict(u.parse_qsl(p.query))
+team, ch = q.get("team", ""), q.get("id", "")
+if p.scheme != "slack" or not team: sys.exit(1)
+base = f"https://app.slack.com/client/{team}"
+if p.netloc == "channel" and ch:
+    base += f"/{ch}"
+    if q.get("thread_ts"): base += f"/thread/{ch}-{q['thread_ts']}"
+print(base)
+PY
+) || { echo "$(date -Is) IGNORED $*" >> "$LOG"; exit 0; }
+# app_id carries the --app path (chrome-app.slack.com__client_<T>_<C>-Slack): match the family, not one id
+APP='^chrome-app\.slack\.com__client.*-Slack$'
+cons(){ swaymsg -t get_tree | python3 -I -c '
+import json,re,sys
+def w(n):
+    if re.match(sys.argv[1], n.get("app_id") or ""): print(n["id"])
+    for c in n.get("nodes",[])+n.get("floating_nodes",[]): w(c)
+w(json.load(sys.stdin))' "$APP"; }
+old=$(cons)
+"$HOME/dotfiles/bin/slack-instance" --app="$url" >/dev/null 2>&1 &
+new=""
+for _ in $(seq 40); do sleep 0.25; new=$(comm -13 <(echo "$old" | sort) <(cons | sort) | head -1); [ -n "$new" ] && break; done
+if [ -n "$new" ]; then
+  for c in $old; do swaymsg "[con_id=$c] kill" >/dev/null; done
+  swaymsg "[con_id=$new] focus" >/dev/null
+fi
+echo "$(date -Is) $* -> $url new=${new:-none} closed=[$(echo $old)]" >> "$LOG"

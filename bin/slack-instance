@@ -1,0 +1,4 @@
+#!/bin/sh
+# The dedicated Slack Chromium (own user-data-dir + profile dir "Slack" => app_id ...-Slack), with the link router
+# extension: web links clicked in Slack open as tabs of the MAIN Chromium. Used by sway autostart + slack-url-open.
+exec chromium-browser --user-data-dir="$HOME/.config/chromium-slack" --profile-directory=Slack --load-extension="$HOME/dotfiles/slack-link-router/ext" "$@"
