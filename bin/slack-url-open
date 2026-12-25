@@ -19,6 +19,8 @@ if p.netloc == "channel" and ch:
 print(base)
 PY
 ) || { echo "$(date -Is) IGNORED $*" >> "$LOG"; exit 0; }
+SWAYSOCK=$("$HOME/dotfiles/bin/user-sway-sock") || echo "$(date -Is) NO SWAY SOCKET: the old window stays open" >> "$LOG"
+export SWAYSOCK
 # app_id carries the --app path (chrome-app.slack.com__client_<T>_<C>-Slack): match the family, not one id
 APP='^chrome-app\.slack\.com__client.*-Slack$'
 cons(){ swaymsg -t get_tree | python3 -I -c '

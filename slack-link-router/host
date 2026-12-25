@@ -12,6 +12,7 @@ if ok:
     env = {k: v for k, v in os.environ.items() if k not in ('CHROME_DESKTOP', 'TMPDIR')}
     # focus a main-browser window (never one of the Slack instance = our parent) so the URL becomes a tab there
     try:
+        os.environ['SWAYSOCK'] = subprocess.run([os.path.expanduser('~/dotfiles/bin/user-sway-sock')], capture_output=True, text=True).stdout.strip()
         tree = json.loads(subprocess.run(['swaymsg', '-t', 'get_tree'], capture_output=True, text=True).stdout)
         def wins(n):
             if n.get('app_id') == 'chromium-browser' and n.get('pid') != os.getppid(): yield n['id']

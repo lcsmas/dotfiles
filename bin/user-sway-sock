@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+# Print the IPC socket of the human's sway: the live one showing the Slack window, else the first that answers.
+# Never trust $SWAYSOCK/$I3SOCK: an agent's nested sway can leave its dead socket in the systemd user environment.
+import glob, os, subprocess, sys
+first = None
+for s in sorted(glob.glob(f"/run/user/{os.getuid()}/sway-ipc.*.sock"), key=os.path.getmtime):
+    try: r = subprocess.run(["swaymsg", "-s", s, "-t", "get_tree"], capture_output=True, text=True, timeout=3)
+    except subprocess.TimeoutExpired: continue
+    if r.returncode: continue
+    first = first or s
+    if '"chrome-app.slack.com__client' in r.stdout: first = s; break
+if not first: sys.exit(1)
+print(first)
