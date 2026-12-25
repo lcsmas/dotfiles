@@ -1,0 +1,14 @@
+[Unit]
+Description=Polkit authentication agent (password prompts for 1Password, pkexec)
+PartOf=sway-session.target
+After=sway-session.target
+ConditionPathExists=/usr/libexec/polkit-mate-authentication-agent-1
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/polkit-mate-authentication-agent-1
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=sway-session.target
